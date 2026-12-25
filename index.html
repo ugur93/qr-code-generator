@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>QR code generator</title>
+<meta name="claude:search" content="A QR code generator that works like a small app. Paste a link or any text, or make a Wi-Fi, contact, email or phone code, and it updates live. Shape it as a heart, circle, flower, star or your own picture, add a logo, change colours, then download it as PNG or SVG. Coral stage with a large code beside a plain form. Also known as a QR maker or barcode creator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1210);--ink:light-dark(#1d1210,#fbeee9);--soft:light-dark(#6b5650,#c4aaa2);--line:light-dark(#8d7a74,#86706a);--field:light-dark(#fff,#261b18);--stage:light-dark(#ff6b4a,#d9583a);--err:light-dark(#b3200b,#ff9d86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.stage{background:var(--stage);color:#1d1210;padding:clamp(20px,4vw,56px)}
+.in{position:sticky;top:clamp(20px,4vw,56px);max-width:460px;margin:auto;display:grid;gap:16px}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.code{aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:10px 10px 0 #1d1210}
+.code img{width:100%;height:100%;display:block}
+.code p{margin:0;padding:32px;text-align:center;color:#1d1210;max-width:22em}
+.get{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+button{font:700 16px/1.2 Onest,system-ui,sans-serif;min-height:52px;border-radius:12px;border:2px solid #1d1210;background:#1d1210;color:#fff;cursor:pointer}
+#svg{background:none;color:#1d1210}
+button:disabled{opacity:.45;cursor:default}
+#msg{margin:0;min-height:1.5em;font-weight:500;overflow-wrap:anywhere}
+form{padding:clamp(20px,4vw,56px);max-width:680px;width:100%;display:grid;gap:28px;align-content:start}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:14px}
+legend{font-weight:700;font-size:20px;padding:0;margin-bottom:12px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pick label{position:relative;display:grid;place-items:center;min-height:48px;border:1.5px solid var(--line);border-radius:12px;font-weight:500;cursor:pointer}
+.pick input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.pick label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.f{display:grid;gap:14px}
+#types label:first-child{grid-column:span 2}
+.file{display:grid;gap:8px}.file label{font-weight:500}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--ink);color:var(--bg);padding:6px 12px;margin-right:12px;cursor:pointer}
+#nologo{justify-self:start;min-height:44px;padding:0 16px;background:none;color:var(--ink);border-color:var(--line)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f label,.two label{display:grid;gap:6px;font-weight:500;align-content:start}
+input:not([type=radio],[type=checkbox],[type=color]),textarea,select{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+input[type=color]{width:100%;height:48px;padding:4px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);cursor:pointer}
+.f label.tick{display:flex;align-items:center;gap:10px;min-height:44px}
+.tick input{width:22px;height:22px;accent-color:var(--stage)}
+#warn{margin:0;color:var(--err);font-weight:500}
+.note{margin:0;color:var(--soft);font-size:15px}
+:focus-visible,.pick label:has(:focus-visible){outline:3px solid var(--stage);outline-offset:2px}
+.stage :focus-visible{outline-color:#fff}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}.in{position:static;max-width:340px;width:100%}}
+</style></head><body>
+<main>
+<section class="stage" aria-label="Your QR code"><div class="in">
+<h1>QR code generator</h1>
+<div class="code"><img id="img" alt="Your QR code" hidden><p id="empty">Fill in the details and your code appears here.</p></div>
+<div class="get"><button id="png" type="button" disabled>Download PNG</button><button id="svg" type="button" disabled>Download SVG</button></div>
+<p id="msg" role="status"></p>
+</div></section>
+<form id="form" autocomplete="off">
+<fieldset><legend>What goes in the code?</legend>
+<div class="pick" id="types"></div>
+<div class="f" data-t="any"><label>Paste a link or any text<textarea id="any" placeholder="example.com">https://example.com</textarea></label></div>
+<div class="f" data-t="wifi" hidden><label>Network name<input id="ssid"></label>
+<div class="two"><label>Security<select id="sec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">No password</option></select></label><label id="passbox">Password<input id="wifipass" spellcheck="false"></label></div>
+<label class="tick"><input id="hid" type="checkbox">Hidden network</label></div>
+<div class="f" data-t="contact" hidden><div class="two"><label>First name<input id="first"></label><label>Last name<input id="last"></label><label>Phone<input id="cphone" type="tel"></label><label>Email<input id="cmail" inputmode="email"></label><label>Company<input id="org"></label><label>Website<input id="cweb" inputmode="url"></label></div></div>
+<div class="f" data-t="email" hidden><label>Send to<input id="to" inputmode="email" placeholder="name@example.com"></label><label>Subject<input id="subj"></label><label>Message<textarea id="body"></textarea></label></div>
+<div class="f" data-t="phone" hidden><label>Phone number<input id="tel" type="tel" placeholder="+1 555 010 0199"></label></div>
+</fieldset>
+<fieldset><legend>Choose a shape</legend>
+<div class="pick" id="outlines"></div>
+<div class="file" id="ownbox" hidden><label for="ownfile">Shape picture</label><input id="ownfile" type="file" accept="image/*"><p class="note">Use a solid silhouette on a transparent or plain background.</p></div>
+</fieldset>
+<fieldset><legend>Add your logo</legend>
+<div class="file"><label for="logofile">Logo or image for the centre</label><input id="logofile" type="file" accept="image/*"><button id="nologo" type="button" hidden>Remove logo</button></div>
+</fieldset>
+<fieldset><legend>Style</legend>
+<div class="pick" id="shapes"></div>
+<div class="two"><label>Code colour<input id="fg" type="color" value="#1d1210"></label><label>Background<input id="bg" type="color" value="#ffffff"></label>
+<label>PNG size<select id="size"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px, for print</option></select></label>
+<label>Damage tolerance<select id="ec"><option value="M">Standard</option><option value="H">High, denser code</option></select></label></div>
+<p id="warn" role="status" hidden></p>
+</fieldset>
+<p class="note">Codes are made on your device, and never expire. Test with your phone before you print.</p>
+</form>
+</main>
+<script src="qrcode.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), v=id=>$(id).value.trim();
+qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+const radios=(box,name,list)=>$(box).innerHTML=list.map(([k,l],i)=>`<label><input type="radio" name="${name}" id="${name}-${k}" value="${k}"${i?'':' checked'}>${l}</label>`).join('');
+radios('types','type',[['any','Link or text'],['wifi','Wi-Fi'],['contact','Contact'],['email','Email'],['phone','Phone']]);
+radios('shapes','shape',[['square','Square'],['round','Rounded'],['dot','Dots']]);
+radios('outlines','outline',[['none','Square'],['circle','Circle'],['heart','Heart'],['flower','Flower'],['star','Star'],['own','Your own']]);
+const form=$('form'), type=()=>form.elements.type.value, shape=()=>form.elements.shape.value, outline=()=>form.elements.outline.value;
+const web=s=>!s||/^[a-z][a-z0-9+.-]*:/i.test(s)&&!/^[^/]+:\d+(\/|$)/.test(s)?s:'https://'+s;
+const wf=s=>s.replace(/([\\;,:"])/g,'\\$1'), vc=s=>s.replace(/([\\;,])/g,'\\$1');
+// Text stored in the code, or '' while the required field is empty.
+const content={
+  any:()=>/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(:\d+)?([/?#]\S*)?$/i.test(v('any'))?'https://'+v('any'):v('any'),
+  wifi:()=>{
+    const sec=v('sec'), pw=$('wifipass').value;
+    if(!$('ssid').value||sec!='nopass'&&!pw)return '';
+    return `WIFI:T:${sec};S:${wf($('ssid').value)};${sec=='nopass'?'':`P:${wf(pw)};`}${$('hid').checked?'H:true;':''};`;
+  },
+  contact:()=>{
+    const f=v('first'), l=v('last'), name=[f,l].filter(Boolean).join(' ')||v('org');
+    if(!name)return '';
+    const o=['BEGIN:VCARD','VERSION:3.0',`N:${vc(l)};${vc(f)};;;`,`FN:${vc(name)}`];
+    for(const [k,x] of [['ORG',vc(v('org'))],['TEL',v('cphone')],['EMAIL',v('cmail')],['URL',web(v('cweb'))]])if(x)o.push(k+':'+x);
+    return [...o,'END:VCARD'].join('\r\n');
+  },
+  email:()=>{
+    if(!v('to'))return '';
+    const q=[['subject',v('subj')],['body',$('body').value]].filter(x=>x[1]).map(([k,x])=>k+'='+encodeURIComponent(x.replace(/\r?\n/g,'\r\n')));
+    return 'mailto:'+v('to')+(q.length?'?'+q.join('&'):'');
+  },
+  phone:()=>v('tel')&&'tel:'+v('tel').replace(/[^\d+*#,;]/g,'')
+};
+const rect=(x,y,s,r)=>r?`M${x+r} ${y}h${s-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${s-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(s-2*r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(s-2*r)}a${r} ${r} 0 0 1 ${r} ${-r}z`:`M${x} ${y}h${s}v${s}h${-s}z`;
+// Outlines are drawn into a 200 x 200 mask. The real code goes into the largest square
+// that fits inside, and decorative dots fill the rest of the silhouette.
+const M=200, paths={
+  circle:'M100 0a100 100 0 1 1 0 200a100 100 0 1 1 0-200z',
+  heart:'M100 190C60 158 2 120 2 62C2 26 28 8 54 8C76 8 92 20 100 36C108 20 124 8 146 8C172 8 198 26 198 62C198 120 140 158 100 190z',
+  flower:'M45 45A55 55 0 1 1 155 45A55 55 0 1 1 155 155A55 55 0 1 1 45 155A55 55 0 1 1 45 45z',
+  star:'M100 2L132 62L198 74L152 124L160 192L100 163L40 192L48 124L2 74L68 62z'
+};
+let logo=null, own=null; // loaded images
+const cache={};
+function mask(kind){
+  if(cache[kind])return cache[kind];
+  const c=document.createElement('canvas');c.width=c.height=M;
+  const x=c.getContext('2d',{willReadFrequently:true});
+  if(kind=='own'){
+    if(!own)return null;
+    const k=M/Math.max(own.naturalWidth,own.naturalHeight), w=own.naturalWidth*k, h=own.naturalHeight*k;
+    x.drawImage(own,(M-w)/2,(M-h)/2,w,h);
+  }else x.fill(new Path2D(paths[kind]));
+  const p=x.getImageData(0,0,M,M).data, at=(i,j)=>(j*M+i)*4;
+  let on=new Uint8Array(M*M);
+  for(let i=0;i<M*M;i++)on[i]=p[i*4+3]>127?1:0;
+  // A picture with no transparency: whatever differs from its corner is the shape.
+  if(kind=='own'){
+    const k=M/Math.max(own.naturalWidth,own.naturalHeight), ox=Math.ceil((M-own.naturalWidth*k)/2)+1, oy=Math.ceil((M-own.naturalHeight*k)/2)+1;
+    const q=at(ox,oy), corners=[[ox,oy],[M-1-ox,oy],[ox,M-1-oy],[M-1-ox,M-1-oy]];
+    if(corners.every(([i,j])=>on[j*M+i]))for(let i=0;i<M*M;i++)
+      on[i]=on[i]&&Math.abs(p[i*4]-p[q])+Math.abs(p[i*4+1]-p[q+1])+Math.abs(p[i*4+2]-p[q+2])>90?1:0;
+  }
+  // Largest square inside the mask (dynamic programming), the most central one on ties.
+  const t=new Uint16Array(M*M);let best=0,bx=0,by=0,far=1e9,x0=M,y0=M,x1=0,y1=0;
+  for(let j=0;j<M;j++)for(let i=0;i<M;i++)if(on[j*M+i]){
+    x0=Math.min(x0,i);x1=Math.max(x1,i+1);y0=Math.min(y0,j);y1=Math.max(y1,j+1);
+    const z=t[j*M+i]=i&&j?1+Math.min(t[j*M+i-1],t[(j-1)*M+i],t[(j-1)*M+i-1]):1;
+    const d=Math.abs(i+1-z/2-M/2)+Math.abs(j+1-z/2-M/2);
+    if(z>best||z==best&&d<far){best=z;bx=i+1-z;by=j+1-z;far=d}
+  }
+  return cache[kind]={on,best,bx,by,x0,y0,x1,y1};
+}
+// One path (even-odd fill) serves both the SVG file and the PNG canvas.
+function build(text){
+  const q=qrcode(0,logo?'H':$('ec').value);q.addData(text);q.make();
+  const n=q.getModuleCount(), sh=shape(), o=outline(), gap=3;
+  let w=n+8,h=n+8,mx=4,my=4,d='';
+  const dot=(x,y)=>{d+=sh=='square'?rect(x,y,1,0):sh=='round'?rect(x+.04,y+.04,.92,.3):rect(x,y,1,.5)};
+  const mk=o=='none'?null:mask(o);
+  if(mk){
+    if(mk.best<(mk.x1-mk.x0)*.2||mk.best<20)throw 'shape';
+    const u=mk.best/(n+2*gap), L=Math.ceil((mk.bx-mk.x0)/u), T=Math.ceil((mk.by-mk.y0)/u);
+    const R=Math.ceil((mk.x1-mk.bx)/u), B=Math.ceil((mk.y1-mk.by)/u);
+    w=h=Math.max(L+R,T+B)+4;
+    const cx=Math.floor((w-L-R)/2)+L, cy=Math.floor((h-T-B)/2)+T;
+    mx=cx+gap;my=cy+gap;
+    for(let j=-T;j<B;j++)for(let i=-L;i<R;i++){
+      if(i>=0&&j>=0&&i<n+2*gap&&j<n+2*gap)continue;
+      const a=Math.floor(mk.bx+(i+.5)*u), b=Math.floor(mk.by+(j+.5)*u);
+      const z=Math.sin(i*127.1+j*311.7)*43758.5453;
+      if(a>=0&&b>=0&&a<M&&b<M&&mk.on[b*M+a]&&z-Math.floor(z)<.55)dot(i+cx,j+cy);
+    }
+  }
+  // A logo clears a square of about a quarter of the width; level H repairs the loss.
+  let hole=0;if(logo){hole=Math.max(5,Math.floor(n*.24));if(hole%2==0)hole--}
+  const e=(n-hole)/2, inHole=(r,c)=>hole&&r>=e&&r<e+hole&&c>=e&&c<e+hole;
+  const eye=(r,c)=>r<7&&(c<7||c>=n-7)||r>=n-7&&c<7;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c)&&!eye(r,c)&&!inHole(r,c))dot(c+mx,r+my);
+  const k={square:0,round:.3,dot:.5}[sh];
+  for(const [x,y] of [[mx,my],[mx+n-7,my],[mx,my+n-7]])d+=rect(x,y,7,2.2*k)+rect(x+1,y+1,5,1.4*k)+rect(x+2,y+2,3,1.2*k);
+  let pic=null;
+  if(logo){
+    const s=(hole-.6)/Math.max(logo.naturalWidth,logo.naturalHeight), a=logo.naturalWidth*s, b=logo.naturalHeight*s;
+    pic={x:mx+n/2-a/2,y:my+n/2-b/2,w:a,h:b};
+  }
+  return {n:w,d,pic};
+}
+function canvas(code,size){
+  const c=document.createElement('canvas');c.width=c.height=size;
+  const x=c.getContext('2d'), s=Math.max(1,Math.floor(size/code.n)), o=Math.floor((size-s*code.n)/2);
+  x.fillStyle=$('bg').value;x.fillRect(0,0,size,size);
+  x.translate(o,o);x.scale(s,s);x.fillStyle=$('fg').value;x.fill(new Path2D(code.d),'evenodd');
+  if(code.pic)x.drawImage(logo,code.pic.x,code.pic.y,code.pic.w,code.pic.h);
+  return c;
+}
+const lum=h=>{const [r,g,b]=[1,3,5].map(i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+let code=null, saver=null;
+function draw(){
+  const t=type();
+  document.querySelectorAll('.f').forEach(e=>e.hidden=e.dataset.t!=t);
+  $('passbox').hidden=$('sec').value=='nopass';
+  $('ownbox').hidden=outline()!='own';$('nologo').hidden=!logo;$('ec').disabled=!!logo;$('ec').title=logo?'A logo always uses high tolerance':'';
+  const text=content[t]();code=null;
+  let note='Fill in the details and your code appears here.';
+  if(outline()=='own'&&!own)note='Add a shape picture and your code appears here.';
+  else if(text)try{code=build(text)}catch(e){note=e=='shape'?'There is no room for a code inside that shape. Try a wider, more solid one.':'That is too much for one QR code. Shorten it, or set damage tolerance to Standard.'}
+  $('empty').textContent=note;$('empty').hidden=!!code;$('img').hidden=!code;
+  if(code)$('img').src=canvas(code,1024).toDataURL();
+  $('png').disabled=$('svg').disabled=!code;$('msg').textContent=code&&t=='any'&&/^https?:/i.test(text)?'Opens '+text:'';
+  const a=lum($('fg').value), b=lum($('bg').value);
+  const w=a>b?'Many scanners need a dark code on a light background. Try swapping the colours.':(b+.05)/(a+.05)<4?'These colours are too close to scan reliably. Darken the code or lighten the background.':'';
+  $('warn').textContent=w;$('warn').hidden=!w;
+}
+// Wi-Fi passwords are never stored.
+const state=()=>{const o={type:type(),shape:shape(),outline:outline(),logo:logo?.src,own:own?.src};form.querySelectorAll('input:not([type=radio],[type=file]),textarea,select').forEach(e=>{if(e.id!='wifipass')o[e.id]=e.type=='checkbox'?e.checked:e.value});return o};
+const keep=()=>{try{localStorage.setItem('qr-generator',JSON.stringify(state()))}catch{}};
+const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+// Uploads are redrawn as PNGs of at most 400 px, so they can be remembered and embedded.
+async function setPic(k,src){
+  let img=null;
+  if(typeof src=='string'&&/^(blob|data):/.test(src)){
+    img=await load(src);
+    const w=img.naturalWidth||400, h=img.naturalHeight||400, s=Math.min(1,400/Math.max(w,h));
+    if(src.startsWith('blob:')){
+      const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);img=await load(c.toDataURL());
+    }
+  }
+  if(k=='logo')logo=img;else{own=img;delete cache.own}
+  draw();
+}
+for(const [id,k] of [['logofile','logo'],['ownfile','own']])$(id).onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const u=URL.createObjectURL(f);
+  try{await setPic(k,u);keep()}catch{$('msg').textContent='That picture could not be opened. Try a PNG, JPG or SVG.'}
+  URL.revokeObjectURL(u);
+};
+$('nologo').onclick=()=>{$('logofile').value='';setPic('logo',null).then(keep)};
+function restore(o){for(const [k,x] of Object.entries(o||{})){
+  if(k=='type'||k=='shape'||k=='outline'){const r=$(k+'-'+x);if(r)r.checked=true}
+  else if(k=='logo'||k=='own')setPic(k,x);
+  else{const e=$(k);if(e&&e.type!='file'&&form.contains(e)){if(e.type=='checkbox')e.checked=!!x;else e.value=x}}
+}}
+async function save(ext){
+  if(!code)return;
+  const name=`qr-${type()}.${ext}`, now=code;
+  try{
+    const data=ext=='png'
+      ?await new Promise(r=>canvas(now,+$('size').value).toBlob(r,'image/png'))
+      :new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${now.n} ${now.n}" width="1024" height="1024"${shape()=='square'?' shape-rendering="crispEdges"':''}><path fill="${$('bg').value}" d="M0 0h${now.n}v${now.n}H0z"/><path fill="${$('fg').value}" fill-rule="evenodd" d="${now.d}"/>${now.pic?`<image x="${now.pic.x}" y="${now.pic.y}" width="${now.pic.w}" height="${now.pic.h}" href="${logo.src}"/>`:''}</svg>`],{type:'image/svg+xml'});
+    if(saver)await saver.save({filename:name,data});
+    else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9999)}
+    else{$('msg').textContent='Downloads are not available here. Right-click or press and hold the code to save it.';return}
+    $('msg').textContent='';
+  }catch{$('msg').textContent='The file was not saved. You can also right-click or press and hold the code to save it.'}
+}
+$('png').onclick=()=>save('png');$('svg').onclick=()=>save('svg');
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('input',()=>{draw();keep()});
+try{restore(JSON.parse(localStorage.getItem('qr-generator')))}catch{}
+draw();
+const hot=window.claude?.hot;
+hot?.snapshot?.(state);
+hot?.ready?.(d=>{if(d?.type){restore(d);draw()}});
+window.claude?.use?.('downloads').then(d=>saver=d,()=>{});
+}
+</script></body></html>
