@@ -1,0 +1,2 @@
+{"name":"QR code generator","short_name":"QR codes","description":"Free QR codes with shapes, logos and frames.","start_url":"./","scope":"./","display":"standalone","background_color":"#ff6b4a","theme_color":"#ff6b4a",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

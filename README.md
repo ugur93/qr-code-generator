@@ -2,15 +2,20 @@
 
 A free, open-source QR code generator. No login, no tracking, no expiry: codes are made in your browser.
 
-- Links, any text, Wi-Fi, contact cards, email and phone numbers
-- Square, circle, heart, flower and star shapes, or your own silhouette picture
-- Your logo in the centre
-- Colours and dot styles
+- Links, any text, Wi-Fi, contact cards, email, phone, WhatsApp, calendar events and map locations
+- Many codes at once from a list, in one ZIP file
+- Circle, heart, flower, star, hexagon, shield and bubble shapes, or your own silhouette picture
+- Your logo in the centre, and a frame with your own caption
+- Gradients, corner colours, dot styles and transparent backgrounds
+- A built-in scan check that warns you about hard-to-read designs
+- Saved designs and recent downloads, kept only in your browser
 - PNG and SVG downloads
+- English and Turkish
+- Works offline and installs like an app (on iPhone: Share, then Add to Home Screen)
 
 ## Run it
 
-Open `index.html` in a browser. There is nothing to install or build.
+Open `index.html` in a browser. There is nothing to install or build. Offline use and installing need it to be hosted.
 
 ## Host it free on GitHub Pages
 
@@ -22,4 +27,8 @@ The real, square code sits inside the shape, and decorative dots fill the rest. 
 
 ## Credits
 
-`qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, MIT licensed. The rest is also under the MIT licence; see `LICENSE`.
+- `qrcode.js`: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, MIT licence
+- `jsQR.js`: [jsQR](https://github.com/cozmo/jsQR), Apache 2.0 licence (`LICENSE-jsQR.txt`)
+- `onest-*.woff2`: the Onest typeface, SIL Open Font License (`LICENSE-Onest.txt`)
+
+Everything else is under the MIT licence (`LICENSE`).
