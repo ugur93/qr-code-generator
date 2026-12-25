@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>QR code generator</title>
-<meta name="claude:search" content="A free QR code generator that works like a small app, in English and Turkish. Make codes for links, text, Wi-Fi, contacts, events, places and messages, or many at once from a list. Shape them as a heart, star or your own picture, add a logo, gradient and Scan me frame, check that they scan, then download PNG or SVG. Large live code on coral beside a plain form. Also known as a QR maker.">
+<meta name="claude:search" content="A free QR code generator that works like a small app, in English and Turkish. Make codes for links, text, Wi-Fi, contacts, events, places and messages, or many at once from a list. Shape them as a heart, star or your own picture, add a logo, gradient and Scan me frame, check that they scan, scan codes by camera, then download PNG, SVG or a printable PDF sheet. Large live code on coral beside a plain form. Also known as a QR maker.">
 <meta name="description" content="Free, open-source QR code generator with shapes, logos and frames. No login.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ff6b4a">
@@ -9,14 +9,16 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<script>try{const x=JSON.parse(localStorage.getItem('qr-theme'));if(x&&!window.claude)document.documentElement.dataset.theme=x}catch{}</script>
 </head><body>
 <main>
 <section class="stage" aria-label="Your QR code"><div class="in">
-<div class="top"><h1>QR code generator</h1><select id="lang" aria-label="Language" data-raw><option value="en" lang="en">English</option><option value="tr" lang="tr">Türkçe</option></select></div>
+<div class="top"><h1>QR code generator</h1><div class="set"><button id="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button><select id="lang" aria-label="Language" data-raw><option value="en" lang="en">English</option><option value="tr" lang="tr">Türkçe</option></select></div></div>
 <div class="code" id="card"><img id="img" alt="Your QR code" hidden><p id="empty" data-raw></p></div>
 <div class="get"><button id="png" type="button" data-raw disabled>Download PNG</button><button id="svg" type="button" data-raw disabled>Download SVG</button></div>
 <p id="check" role="status" data-raw></p>
 <p id="msg" role="status" data-raw></p>
+<button id="scan" type="button">Scan a code</button>
 <button id="install" type="button" hidden>Install this app</button>
 </div></section>
 <form id="form" autocomplete="off">
@@ -62,6 +64,15 @@ Table 3 | https://example.com/table/3</textarea></label><p class="note">Write a 
 <label>Damage tolerance<select id="ec"><option value="M">Standard</option><option value="H">High, denser code</option></select></label></div>
 <p id="warn" role="status" data-raw hidden></p>
 </div></details>
+<details><summary>Print a sheet</summary><div class="in2">
+<div class="two"><label>Paper<select id="paper"><option value="A4">A4</option><option value="Letter">US Letter</option></select></label>
+<label>Size of each code<select id="cm"><option value="3">3 cm (1.2 in)</option><option value="4">4 cm (1.6 in)</option><option value="5" selected>5 cm (2 in)</option><option value="7">7 cm (2.8 in)</option><option value="10">10 cm (4 in)</option></select></label></div>
+<label class="sub">Copies of each code<input id="copies" type="number" inputmode="numeric" min="1" max="500" data-raw></label>
+<label class="tick"><input id="cut" type="checkbox" checked>Cutting lines</label>
+<p id="sheetnote" role="status" data-raw></p>
+<button class="small" id="sheet" type="button">Download PDF to print</button>
+<p class="note">Print at 100% or actual size. For different codes on one sheet, choose Many at once at the top.</p>
+</div></details>
 <details id="store"><summary>Saved designs</summary><div class="in2">
 <div class="row"><input id="savename" aria-label="Design name" placeholder="Design name" maxlength="60"><button class="small" id="savebtn" type="button">Save this design</button></div>
 <p id="savemsg" role="status" data-raw></p><button class="small" id="undo" type="button" hidden>Undo delete</button>
@@ -75,6 +86,15 @@ Table 3 | https://example.com/table/3</textarea></label><p class="note">Write a 
 <p class="note" id="ios" hidden>To install on iPhone or iPad, tap Share, then Add to Home Screen.</p>
 </form>
 </main>
+<dialog id="scanner" aria-labelledby="scantitle">
+<div class="bar"><h2 id="scantitle">Scan a code</h2><button class="small" id="scanclose" type="button">Close</button></div>
+<video id="video" muted playsinline hidden></video>
+<p id="scanmsg" role="status" data-raw></p>
+<p id="found" data-raw hidden></p>
+<div class="acts" id="acts" hidden><a id="golink" target="_blank" rel="noopener noreferrer">Open link</a><button class="small" id="copy" type="button">Copy</button><button class="small" id="reuse" type="button">Make a code from this</button><button class="small" id="again" type="button">Scan again</button></div>
+<div class="file"><label for="scanfile">Or choose a photo of a code</label><input id="scanfile" type="file" accept="image/*"></div>
+<p class="note">Pictures stay on your device.</p>
+</dialog>
 <button id="mini" type="button" aria-label="Back to the code" hidden><img alt=""></button>
 <script src="qrcode.js"></script>
 <script src="jsQR.js"></script>

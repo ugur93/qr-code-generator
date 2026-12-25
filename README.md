@@ -9,7 +9,9 @@ A free, open-source QR code generator. No login, no tracking, no expiry: codes a
 - Gradients, corner colours, dot styles and transparent backgrounds
 - A built-in scan check that warns you about hard-to-read designs
 - Saved designs and recent downloads, kept only in your browser
-- PNG and SVG downloads
+- PNG and SVG downloads, and PDF sheets of codes to print and cut out
+- A scanner that reads QR codes with your camera or from a photo
+- Dark mode
 - English and Turkish
 - Works offline and installs like an app (on iPhone: Share, then Add to Home Screen)
 

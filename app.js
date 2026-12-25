@@ -238,6 +238,7 @@ function draw(){
   const inks=[$('fg').value,$('grad').checked&&$('fg2').value,$('eyeon').checked&&$('eye').value].filter(Boolean).map(lum), b=lum(light());
   const w=inks.some(a=>a>b)?'Many scanners need a dark code on a light background. Try swapping the colours.':inks.some(a=>ratio(a,b)<4)?'These colours are too close to scan reliably. Darken the code or lighten the background.':$('clear').checked?'Place the transparent code on a plain, light surface.':'';
   $('warn').textContent=t(w);$('warn').hidden=!w;
+  sheetInfo();
   clearTimeout(timer);$('check').textContent='';timer=setTimeout(scan,350);
 }
 
@@ -326,6 +327,12 @@ function zip(files){
 }
 const file=async(c,ext)=>ext=='svg'?new Blob([svg(c)],{type:'image/svg+xml'}):new Promise((ok,no)=>canvas(c,+$('size').value).toBlob(b=>b?ok(b):no(),'image/png'));
 let saver=null, busy=false;
+async function deliver(filename,data){
+  if(saver)await saver.save({filename,data});
+  else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9999)}
+  else{$('msg').textContent=t('Downloads are not available here. Right-click or press and hold the code to save it.');return false}
+  return true;
+}
 async function save(ext){
   if(!code||busy)return;
   busy=true;const jobs=list, kept=entry(label());let name=`qr-${type()}.${ext}`, data;
@@ -341,16 +348,124 @@ async function save(ext){
       }
       data=zip(files);name='qr-codes.zip';
     }
-    if(saver)await saver.save({filename:name,data});
-    else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9999)}
-    else{$('msg').textContent=t('Downloads are not available here. Right-click or press and hold the code to save it.');return}
+    if(!await deliver(name,data))return;
     store.set('qr-recent',[kept,...store.get('qr-recent')||[]].slice(0,6));shelf('qr-recent');
   }catch{$('msg').textContent=t('The file was not saved.')}
   finally{busy=false}
 }
 $('png').onclick=()=>save('png');$('svg').onclick=()=>save('svg');
 
+/* ---------- Printable sheet ---------- */
+// Sizes are in PDF points: 72 to the inch.
+function grid(){
+  const pt=72/2.54, [W,H]=v('paper')=='A4'?[595.28,841.89]:[612,792], gap=.4*pt, w=v('cm')*pt;
+  const h=radio('frame')=='none'?w:w*1.2; // a framed code is never taller than this
+  const cols=Math.floor((W-2*pt+gap)/(w+gap)), rows=Math.floor((H-2*pt+gap)/(h+gap)), per=cols*rows;
+  const n=Math.min(500,Math.floor(+v('copies'))||0), copies=n>0?n:list.length>1?1:per;
+  return {W,H,w,h,gap,cols,per,copies,total:copies*list.length,left:(W-cols*(w+gap)+gap)/2,top:pt};
+}
+function sheetInfo(){
+  $('sheet').disabled=!code;$('copies').placeholder=list.length>1?'1':t('Fill one page');
+  if(!code){$('sheetnote').textContent='';return}
+  const g=grid(), long=list.reduce((a,b)=>b.text.length>a.text.length?b:a);
+  let tiny=false;try{tiny=v('cm')*10/build(long.text,long.name).w<.4}catch{}
+  $('sheetnote').textContent=t('{n} on the sheet, {p} page(s).',{n:g.total,p:Math.ceil(g.total/g.per)})+(tiny?' '+t('At this size the dots are very small, so phones may struggle. Choose a bigger size or shorter content.'):'');
+}
+// A small PDF writer: each code is one JPEG image, reused for all its copies.
+function pdf(g,pics){
+  const parts=[], at=[], enc=new TextEncoder();let size=0;
+  const put=x=>{const b=typeof x=='string'?enc.encode(x):x;parts.push(b);size+=b.length};
+  const obj=(id,dict,data)=>{at[id]=size;put(`${id} 0 obj\n${dict}\n`);if(data){put('stream\n');put(data);put('\nendstream\n')}put('endobj\n')};
+  const pages=Math.ceil(g.total/g.per), P=3+pics.length, f=x=>x.toFixed(2);
+  put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,`<</Type/Pages/Count ${pages}/Kids[${Array.from({length:pages},(_,i)=>`${P+2*i} 0 R`).join(' ')}]>>`);
+  pics.forEach((p,i)=>obj(3+i,`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.data.length}>>`,p.data));
+  for(let i=0;i<pages;i++){
+    let s='0.6 G 0.5 w [3 3] 0 d\n';const used=new Set();
+    for(let k=i*g.per;k<Math.min(g.total,(i+1)*g.per);k++){
+      const n=Math.floor(k/g.copies), p=pics[n], c=k-i*g.per, h=g.w*p.h/p.w;used.add(n);
+      const x=g.left+c%g.cols*(g.w+g.gap), y=g.H-g.top-Math.floor(c/g.cols)*(g.h+g.gap)-g.h;
+      if($('cut').checked)s+=`${f(x-g.gap/2)} ${f(y-g.gap/2)} ${f(g.w+g.gap)} ${f(g.h+g.gap)} re S\n`;
+      s+=`q ${f(g.w)} 0 0 ${f(h)} ${f(x)} ${f(y+(g.h-h)/2)} cm /I${n} Do Q\n`;
+    }
+    obj(P+2*i,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${g.W} ${g.H}]/Contents ${P+2*i+1} 0 R/Resources<</XObject<<${[...used].map(n=>`/I${n} ${3+n} 0 R`).join('')}>>>>>>`);
+    obj(P+2*i+1,`<</Length ${s.length}>>`,s);
+  }
+  const start=size;
+  put(`xref\n0 ${at.length}\n0000000000 65535 f \n${at.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${at.length}/Root 1 0 R>>\nstartxref\n${start}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+$('sheet').onclick=async()=>{
+  if(!code||busy)return;
+  busy=true;
+  try{
+    const g=grid(), px=Math.round(v('cm')/2.54*400), pics=[];
+    for(const j of list){
+      let c;try{c=build(j.text,j.name)}catch(e){$('sheetnote').textContent=e=='long'?t('Line {n} is too long for one QR code. Shorten it.',{n:j.line}):t(String(e));return}
+      const k=canvas(c,px,true), b=await new Promise((ok,no)=>k.toBlob(b=>b?ok(b):no(),'image/jpeg',.95));
+      pics.push({w:k.width,h:k.height,data:new Uint8Array(await b.arrayBuffer())});
+    }
+    await deliver('qr-sheet.pdf',pdf(g,pics));
+  }catch{$('sheetnote').textContent=t('The file was not saved.')}
+  finally{busy=false}
+};
+
+/* ---------- Scanner ---------- */
+let stream=null, loop=0, turn=0; // turn: ignores a camera that starts after the dialog moved on
+const eye=document.createElement('canvas');
+function look(src,w,h,max){
+  const s=Math.min(1,max/Math.max(w,h));eye.width=Math.max(1,Math.round(w*s));eye.height=Math.max(1,Math.round(h*s));
+  const x=eye.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,eye.width,eye.height);x.drawImage(src,0,0,eye.width,eye.height);
+  try{return jsQR(x.getImageData(0,0,eye.width,eye.height).data,eye.width,eye.height)?.data||''}catch{return ''}
+}
+function stopCamera(){turn++;clearTimeout(loop);stream?.getTracks().forEach(x=>x.stop());stream=null;$('video').srcObject=null;$('video').hidden=true}
+function result(text){
+  stopCamera();$('found').textContent=text;$('found').hidden=$('acts').hidden=!text;
+  // Only web links can be opened; anything else is shown as text.
+  let url='';try{const u=new URL(text);if(/^https?:$/.test(u.protocol))url=u.href}catch{}
+  $('golink').hidden=!url;if(url)$('golink').href=url;else $('golink').removeAttribute('href');
+  if(text)$('scanmsg').textContent=t('This code contains:');
+}
+async function startCamera(){
+  result('');const mine=turn, video=$('video');$('scanfile').value='';$('scanmsg').textContent=t('Starting the camera…');
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}});
+    if(mine!=turn){s.getTracks().forEach(x=>x.stop());return}
+    stream=s;video.srcObject=s;video.hidden=false;await video.play();
+    $('scanmsg').textContent=t('Point your camera at a QR code.');
+    const tick=()=>{
+      if(mine!=turn)return;
+      const text=video.videoWidth?look(video,video.videoWidth,video.videoHeight,800):'';
+      if(text)result(text);else loop=setTimeout(tick,120);
+    };
+    tick();
+  }catch{if(mine==turn){stopCamera();$('scanmsg').textContent=t('The camera is not available. Allow it in your browser settings, or choose a photo.')}}
+}
+$('scan').onclick=()=>{$('scanner').showModal();startCamera()};
+$('again').onclick=startCamera;
+$('scanclose').onclick=()=>$('scanner').close();
+$('scanner').addEventListener('close',stopCamera);
+$('scanfile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  result('');const u=URL.createObjectURL(f);let text='';
+  try{const i=await load(u);for(const m of [1000,600,1600,400])if(text=look(i,i.naturalWidth||1000,i.naturalHeight||1000,m))break}catch{}
+  URL.revokeObjectURL(u);
+  if(text)result(text);else $('scanmsg').textContent=t('No QR code found in that picture. Try a sharper, closer photo.');
+};
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('found').textContent)}catch{ok=false}$('scanmsg').textContent=t(ok?'Copied.':'Copying is not available here.')};
+$('reuse').onclick=()=>{$('type').value='any';$('any').value=$('found').textContent;$('scanner').close();draw();keep()};
+
+/* ---------- Dark mode ---------- */
+// Follows the device until the person chooses. Inside claude.ai the viewer sets the theme.
+const dark=matchMedia('(prefers-color-scheme:dark)'), root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme=='dark':dark.matches;
+const showTheme=()=>{$('theme').setAttribute('aria-pressed',isDark());document.querySelector('meta[name=theme-color]').content=isDark()?'#3d1a12':'#ff6b4a'};
+$('theme').hidden=!!window.claude;
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';store.set('qr-theme',root.dataset.theme);showTheme()};
+dark.addEventListener('change',showTheme);showTheme();
+
 /* ---------- Start ---------- */
+if(/-(US|CA)$/i.test(navigator.language))$('paper').value='Letter';
 for(const [id,k] of [['logofile','logo'],['ownfile','own']])$(id).onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   const u=URL.createObjectURL(f);
