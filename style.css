@@ -15,9 +15,11 @@ main{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1
 .top{display:flex;flex-wrap:wrap;align-items:start;justify-content:space-between;gap:12px;margin-bottom:4px}
 h1{flex:1 1 150px;font-size:clamp(28px,3vw,38px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font-size:16px;margin:8px 0 0}
-.code{aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:8px 8px 0 var(--shade);width:min(100% - 8px,max(240px,100vh - 420px));margin:0 auto 16px}
+.code{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:8px 8px 0 var(--shade);width:min(100% - 8px,max(240px,100vh - 420px));margin:0 auto 16px}
 .code.clear{background:repeating-conic-gradient(#e4dedc 0 25%,#fff 0 50%) 0 0/24px 24px!important}
-.code img{width:100%;height:100%;object-fit:contain;display:block}
+/* Out of the flow, so a tall framed code shrinks to fit instead of being cut off. */
+.code img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.code.framed img{padding:12px}
 .code p{margin:0;padding:32px;text-align:center;color:#1d1210;max-width:24em}
 .get{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:700 16px/1.2 Onest,system-ui,sans-serif;min-height:52px;border-radius:12px;border:2px solid var(--on);background:var(--on);color:var(--off);cursor:pointer;padding:6px 12px}

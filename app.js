@@ -230,7 +230,7 @@ function draw(){
     else if(list.length)code=build(list[0].text,list[0].name);
   }catch(e){note=e=='long'?'That is too much for one QR code. Shorten it.':String(e)}
   $('empty').textContent=t(note);$('empty').hidden=!!code;$('img').hidden=$('mini').hidden=!code;
-  $('card').style.background=code?light():'';$('card').classList.toggle('clear',!!code&&$('clear').checked);
+  $('card').style.background=code?light():'';$('card').classList.toggle('framed',radio('frame')=='banner');$('card').classList.toggle('clear',!!code&&$('clear').checked);
   if(code)$('img').src=$('mini').firstChild.src=canvas(code,1024).toDataURL();
   const many=kind=='many'&&list.length>1?` (${list.length})`:'';
   for(const k of ['png','svg']){$(k).disabled=!code;$(k).textContent=t(`Download ${k.toUpperCase()}`)+many}
