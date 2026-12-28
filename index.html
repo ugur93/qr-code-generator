@@ -8,16 +8,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <script>try{const x=JSON.parse(localStorage.getItem('qr-theme'));if(x&&!window.claude)document.documentElement.dataset.theme=x}catch{}</script>
 </head><body>
 <main>
 <section class="stage" aria-label="Your QR code"><div class="in">
 <div class="top"><h1>QR code generator</h1><div class="set"><button id="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button><select id="lang" aria-label="Language" data-raw><option value="en" lang="en">English</option><option value="tr" lang="tr">Türkçe</option></select></div></div>
-<div class="code" id="card"><img id="img" alt="Your QR code" hidden><p id="empty" data-raw></p></div>
+<div class="code" id="card"><img id="img" alt="Your QR code" hidden><p id="empty" data-raw>If your code does not appear, reload this page.</p></div>
 <div class="get"><button id="png" type="button" data-raw disabled>Download PNG</button><button id="svg" type="button" data-raw disabled>Download SVG</button></div>
-<p id="check" role="status" data-raw></p>
-<p id="msg" role="status" data-raw></p>
+<div class="status" role="status"><p id="check" data-raw></p><p id="msg" data-raw></p></div>
 <button id="scan" type="button">Scan a code</button>
 <button id="install" type="button" hidden>Install this app</button>
 </div></section>
@@ -96,8 +95,8 @@ Table 3 | https://example.com/table/3</textarea></label><p class="note">Write a 
 <p class="note">Pictures stay on your device.</p>
 </dialog>
 <button id="mini" type="button" aria-label="Back to the code" hidden><img alt=""></button>
-<script src="qrcode.js"></script>
-<script src="jsQR.js"></script>
-<script src="tr.js"></script>
-<script src="app.js"></script>
+<script src="qrcode.js?v=3"></script>
+<script src="jsQR.js?v=3"></script>
+<script src="tr.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body></html>

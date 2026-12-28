@@ -4,7 +4,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return 
 qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
 
 /* ---------- Controls ---------- */
-const radios=(box,name,list)=>$(box).innerHTML=list.map(([k,l],i)=>`<label><input type="radio" name="${name}" id="${name}-${k}" value="${k}"${i?'':' checked'}>${l}</label>`).join('');
+const radios=(box,name,list)=>$(box).innerHTML=list.map(([k,l],i)=>`<label><input type="radio" name="${name}" id="${name}-${k}" value="${k}"${i?'':' checked'}><span>${l}</span></label>`).join('');
 radios('outlines','outline',[['none','Square'],['circle','Circle'],['heart','Heart'],['flower','Flower'],['star','Star'],['hexagon','Hexagon'],['shield','Shield'],['bubble','Bubble'],['own','Your own']]);
 radios('frames','frame',[['none','No frame'],['caption','Caption'],['banner','Banner']]);
 radios('shapes','shape',[['square','Square'],['round','Rounded'],['dot','Dots']]);
@@ -239,7 +239,7 @@ function draw(){
   const w=inks.some(a=>a>b)?'Many scanners need a dark code on a light background. Try swapping the colours.':inks.some(a=>ratio(a,b)<4)?'These colours are too close to scan reliably. Darken the code or lighten the background.':$('clear').checked?'Place the transparent code on a plain, light surface.':'';
   $('warn').textContent=t(w);$('warn').hidden=!w;
   sheetInfo();
-  clearTimeout(timer);$('check').textContent='';timer=setTimeout(scan,350);
+  clearTimeout(timer);$('check').textContent=code?t('Checking that it scans…'):'';timer=setTimeout(scan,350);
 }
 
 /* ---------- Remembering ---------- */
@@ -271,7 +271,7 @@ async function restore(o){
   for(const [k,x] of Object.entries(o)){
     if(RADIOS.includes(k)){const r=$(k+'-'+x);if(r)r.checked=true;continue}
     const e=$(k);
-    if(e&&form.contains(e)&&e.matches('input:not([type=file]),textarea,select')){if(e.type=='checkbox')e.checked=!!x;else e.value=x}
+    if(e&&form.contains(e)&&e.matches('input:not([type=file]),textarea,select')){if(e.type=='checkbox')e.checked=!!x;else e.value=x;if(e.tagName=='SELECT'&&e.selectedIndex<0)e.selectedIndex=0}
   }
   for(const k of ['logo','own'])try{await setPic(k,o[k])}catch{}
   $('logofile').value=$('ownfile').value='';
@@ -477,6 +477,9 @@ $('lang').onchange=()=>{lang=$('lang').value;store.set('qr-lang',lang);translate
 // Open one section at a time to keep the page short.
 document.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.open)document.querySelectorAll('details').forEach(x=>{if(x!=d)x.open=false})});
 $('mini').onclick=()=>scrollTo({top:0});
+// The code stays in view while you scroll, but only if the whole panel fits in the window.
+const panel=document.querySelector('.in'), fit=()=>panel.classList.toggle('fits',innerWidth>640&&panel.offsetHeight+60<=innerHeight);
+const sized=new ResizeObserver(fit);sized.observe(panel);addEventListener('resize',fit);
 const seen=new IntersectionObserver(([e])=>$('mini').style.visibility=e.isIntersecting?'hidden':'');seen.observe($('card'));
 form.addEventListener('submit',e=>e.preventDefault());
 form.addEventListener('input',e=>{if(e.target.id!='savename'&&e.target.type!='file'){draw();keep()}});

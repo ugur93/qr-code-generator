@@ -23,6 +23,10 @@ Open `index.html` in a browser. There is nothing to install or build. Offline us
 
 In the repository, open **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
 
+## Changing it
+
+After you edit a `.js` or `.css` file, raise every `?v=` number in `index.html`, so browsers don't mix old and new files.
+
 ## How shapes work
 
 The real, square code sits inside the shape, and decorative dots fill the rest. Always test a code with your phone before printing it.
