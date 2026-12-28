@@ -4,7 +4,8 @@ A free, open-source QR code generator. No login, no tracking, no expiry: codes a
 
 - Links, any text, Wi-Fi, contact cards, email, phone, WhatsApp, calendar events and map locations
 - Many codes at once from a list, in one ZIP file
-- Circle, heart, flower, star, hexagon, shield and bubble shapes, or your own silhouette picture
+- 17 shapes, from hearts and cats to houses and cups, plus any letter, number or your own silhouette picture
+- Animated GIFs: shimmer, heartbeat and flowing colours
 - Your logo in the centre, and a frame with your own caption
 - Gradients, corner colours, dot styles and transparent backgrounds
 - A built-in scan check that warns you about hard-to-read designs

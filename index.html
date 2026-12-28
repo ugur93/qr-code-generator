@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>QR code generator</title>
-<meta name="claude:search" content="A free QR code generator that works like a small app, in English and Turkish. Make codes for links, text, Wi-Fi, contacts, events, places and messages, or many at once from a list. Shape them as a heart, star or your own picture, add a logo, gradient and Scan me frame, check that they scan, scan codes by camera, then download PNG, SVG or a printable PDF sheet. Large live code on coral beside a plain form. Also known as a QR maker.">
+<meta name="claude:search" content="A free QR code generator that works like a small app, in English and Turkish. Make codes for links, text, Wi-Fi, contacts, events, places and messages, or many at once from a list. Shape them as a heart, cat, letter or your own picture, add a logo, frame or animation, scan codes by camera, then download PNG, SVG, GIF or a PDF sheet. Large live code on coral beside a plain form. Also known as a QR maker.">
 <meta name="description" content="Free, open-source QR code generator with shapes, logos and frames. No login.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ff6b4a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script>try{const x=JSON.parse(localStorage.getItem('qr-theme'));if(x&&!window.claude)document.documentElement.dataset.theme=x}catch{}</script>
 </head><body>
 <main>
 <section class="stage" aria-label="Your QR code"><div class="in">
 <div class="top"><h1>QR code generator</h1><div class="set"><button id="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button><select id="lang" aria-label="Language" data-raw><option value="en" lang="en">English</option><option value="tr" lang="tr">Türkçe</option></select></div></div>
-<div class="code" id="card"><img id="img" alt="Your QR code" hidden><p id="empty" data-raw>If your code does not appear, reload this page.</p></div>
-<div class="get"><button id="png" type="button" data-raw disabled>Download PNG</button><button id="svg" type="button" data-raw disabled>Download SVG</button></div>
+<div class="code" id="card"><img id="img" alt="Your QR code" hidden><canvas id="live" role="img" aria-label="Your animated QR code" hidden></canvas><p id="empty" data-raw>If your code does not appear, reload this page.</p></div>
+<div class="get"><button id="gif" type="button" data-raw hidden>Download GIF</button><button id="png" type="button" data-raw disabled>Download PNG</button><button id="svg" type="button" data-raw disabled>Download SVG</button></div>
 <div class="status" role="status"><p id="check" data-raw></p><p id="msg" data-raw></p></div>
 <button id="scan" type="button">Scan a code</button>
 <button id="install" type="button" hidden>Install this app</button>
@@ -41,7 +41,9 @@ Table 2 | https://example.com/table/2
 Table 3 | https://example.com/table/3</textarea></label><p class="note">Write a name, then |, then the link or text. The name is optional and becomes the file name. Put {name} in a frame caption to print it. You get one ZIP file with up to 200 codes.</p></div>
 </fieldset>
 <fieldset><legend>Choose a shape</legend>
-<div class="pick" id="outlines"></div>
+<div class="pick fewer" id="outlines"></div>
+<button class="small" id="more" type="button" aria-controls="outlines" data-raw>More shapes</button>
+<div class="f" id="letterbox" hidden><label>Letter or number<input id="letter" maxlength="1" value="A"></label></div>
 <div class="file" id="ownbox" hidden><label for="ownfile">Shape picture</label><input id="ownfile" type="file" accept="image/*"><p class="note">Use a solid silhouette on a transparent or plain background.</p></div>
 </fieldset>
 <div class="more">
@@ -63,6 +65,11 @@ Table 3 | https://example.com/table/3</textarea></label><p class="note">Write a 
 <div class="two"><label>PNG width<select id="size"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px, for print</option></select></label>
 <label>Damage tolerance<select id="ec"><option value="M">Standard</option><option value="H">High, denser code</option></select></label></div>
 <p id="warn" role="status" data-raw hidden></p>
+</div></details>
+<details><summary>Animate</summary><div class="in2">
+<div class="pick two-col" id="anims"></div>
+<p id="animnote" role="status" data-raw hidden></p>
+<p class="note">Animations download as a GIF for screens and chats. PNG, SVG and printed sheets stay still.</p>
 </div></details>
 <details><summary>Print a sheet</summary><div class="in2">
 <div class="two"><label>Paper<select id="paper"><option value="A4">A4</option><option value="Letter">US Letter</option></select></label>
@@ -96,8 +103,8 @@ Table 3 | https://example.com/table/3</textarea></label><p class="note">Write a 
 <p class="note">Pictures stay on your device.</p>
 </dialog>
 <button id="mini" type="button" aria-label="Back to the code" hidden><img alt=""></button>
-<script src="qrcode.js?v=5"></script>
-<script src="jsQR.js?v=5"></script>
-<script src="tr.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="qrcode.js?v=6"></script>
+<script src="jsQR.js?v=6"></script>
+<script src="tr.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body></html>
