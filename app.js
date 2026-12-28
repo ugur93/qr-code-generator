@@ -218,7 +218,14 @@ function scan(){
   const ok=[900,560,360].filter(s=>reads(code,list[0].text,s)).length;
   $('check').textContent=t(ok>1?'Scan check passed.':ok?'Scan check: this reads, but not at every size. Print it large, shorten the content or use the Square style.':'Scan check failed: phones may not read this code. Try darker colours, the Square style or shorter content.');
 }
+// Date boxes use the browser's own order of day and month, so the date is also written out in words.
+function eventNote(){
+  const f=new Intl.DateTimeFormat(lang=='tr'?'tr-TR':/^en/i.test(navigator.language)?navigator.language:'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
+  const a=new Date(v('evstart')), b=new Date(v('evend')), ok=!isNaN(a);
+  $('evnote').hidden=!ok;$('evnote').textContent=!ok?'':b>a?f.formatRange(a,b):f.format(a);
+}
 function draw(){
+  eventNote();
   const kind=type();
   document.querySelectorAll('.f[data-t]').forEach(e=>e.hidden=e.dataset.t!=kind);
   $('passbox').hidden=$('sec').value=='nopass';$('ownbox').hidden=radio('outline')!='own';$('nologo').hidden=!logo;$('ec').disabled=!!logo;

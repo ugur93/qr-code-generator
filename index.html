@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script>try{const x=JSON.parse(localStorage.getItem('qr-theme'));if(x&&!window.claude)document.documentElement.dataset.theme=x}catch{}</script>
 </head><body>
 <main>
@@ -32,7 +32,8 @@
 <div class="f" data-t="phone" hidden><label>Phone number<input id="tel" type="tel" placeholder="+1 555 010 0199"></label></div>
 <div class="f" data-t="whatsapp" hidden><label>Phone number with country code<input id="wa" type="tel" placeholder="+1 555 010 0199"></label><label>Message<textarea id="watext"></textarea></label></div>
 <div class="f" data-t="event" hidden><label>Event name<input id="evname"></label><label>Place<input id="evplace"></label>
-<div class="two"><label>Starts<input id="evstart" type="datetime-local"></label><label>Ends<input id="evend" type="datetime-local"></label></div>
+<div class="two dates"><label>Starts<input id="evstart" type="datetime-local"></label><label>Ends<input id="evend" type="datetime-local"></label></div>
+<p id="evnote" role="status" data-raw hidden></p>
 <p class="note">Without an end time, the event lasts one hour.</p></div>
 <div class="f" data-t="place" hidden><label>Address, place name or coordinates<input id="place"></label><p class="note">Opens in Google Maps.</p></div>
 <div class="f" data-t="many" hidden><label>One code per line<textarea id="many" rows="6">Table 1 | https://example.com/table/1
@@ -95,8 +96,8 @@ Table 3 | https://example.com/table/3</textarea></label><p class="note">Write a 
 <p class="note">Pictures stay on your device.</p>
 </dialog>
 <button id="mini" type="button" aria-label="Back to the code" hidden><img alt=""></button>
-<script src="qrcode.js?v=4"></script>
-<script src="jsQR.js?v=4"></script>
-<script src="tr.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="qrcode.js?v=5"></script>
+<script src="jsQR.js?v=5"></script>
+<script src="tr.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body></html>

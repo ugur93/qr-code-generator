@@ -46,6 +46,11 @@ legend{font-weight:700;font-size:20px;padding:0;margin-bottom:12px}
 .f label,.two label,.sub{display:grid;gap:6px;font-weight:500;align-content:end}
 input:not([type=radio],[type=checkbox],[type=color]),textarea,select{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
 input[type=file]::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--ink);color:var(--bg);padding:6px 12px;margin-right:12px;cursor:pointer}
+/* A date with its time needs about 250px; side by side only where both fit. */
+.dates{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;text-align:start}
+input::-webkit-date-and-time-value{text-align:start;min-height:1.5em}
+#evnote{margin:0;font-weight:500}
 textarea{min-height:120px;resize:vertical}
 input[type=color]{width:100%;height:48px;padding:4px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);cursor:pointer}
 label.tick,.f label.tick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}
